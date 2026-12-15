@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { FormField, errorMessage, inputClass, selectClass } from './FormField'
 import { useToast } from './Toast'
 import { BLOG_CATEGORIES } from '@/types/catalog'
 import type { BlogPost, PageStatus } from '@/types/catalog'
 import { createBlogPost, slugify, updateBlogPost } from '@/lib/data'
+import { uploadImage } from '@/lib/uploadImage'
 
 const STATUSES: PageStatus[] = ['DRAFT', 'PUBLISHED']
 
@@ -34,7 +35,25 @@ export function BlogPostForm({
     post ? toDateInputValue(post.published_at) : toDateInputValue(new Date().toISOString()),
   )
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // allow re-picking the same file
+    if (!file) return
+    setError(null)
+    setUploading(true)
+    try {
+      setImageUrl(await uploadImage(file, slug || slugify(title) || 'draft'))
+      toast.show('Image uploaded')
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to upload image.'))
+    } finally {
+      setUploading(false)
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -166,14 +185,31 @@ export function BlogPostForm({
         />
       </FormField>
 
-      <FormField label="Cover image URL">
-        <input
-          className={inputClass}
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          placeholder="https://..."
-          required
-        />
+      <FormField label="Cover image (paste a link or upload a file)">
+        <div className="flex gap-2">
+          <input
+            className={inputClass}
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="https://..."
+            required
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="shrink-0 rounded-sm border px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] hover:border-clay disabled:opacity-60"
+          >
+            {uploading ? 'Uploading...' : 'Upload'}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+            onChange={handleFile}
+            className="hidden"
+          />
+        </div>
       </FormField>
 
       {imageUrl.trim() ? (
@@ -208,7 +244,7 @@ export function BlogPostForm({
         </button>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="rounded-sm bg-primary px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground disabled:opacity-60"
         >
           {saving ? 'Saving...' : post ? 'Save changes' : 'Add post'}

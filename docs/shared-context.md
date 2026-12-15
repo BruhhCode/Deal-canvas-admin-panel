@@ -211,6 +211,13 @@ own Supabase Storage.
   (brands under a `brands/` path prefix, stores under `stores/`). Created
   idempotently by the scripts themselves (`ensurePublicBucket()` in
   `scripts/lib/image-pipeline.mjs`) — no manual dashboard setup needed.
+- **Blog images**: a third public bucket, `blog-images`, written to from the
+  browser by the admin panel's Blog form ("Upload" button next to the cover
+  image URL, `src/lib/uploadImage.ts`). Unlike the two above it is **not**
+  created by a script: run `scripts/create-blog-images-bucket.sql` once in the
+  Supabase SQL Editor (bucket + admin-only insert/update/delete policies via
+  `is_admin()`; 5 MB limit, JPG/PNG/WebP/GIF/AVIF). `blog_posts.image_url`
+  still just stores a URL, so pasted links and uploaded images both work.
 - **Product images**: two WebP variants per source URL, 480w and 960w
   (quality ~75), at `products/<slug>/<sha1(sourceUrl)-first-10-hex>-{480,960}.webp`.
   **The 960w URL is the one written to `products.image`/each entry of
