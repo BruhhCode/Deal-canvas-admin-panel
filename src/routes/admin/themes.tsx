@@ -13,7 +13,7 @@ export const Route = createFileRoute('/admin/themes')({
 const THEME_DESCRIPTIONS: Record<SiteThemeKey, string> = {
   default: "The site's regular year-round look.",
   christmas:
-    'Deep cranberry and pine accents, soft layered snowfall, a twinkling string of lights along the top of the page, a frosted glow at the bottom, and a holiday-themed homepage headline.',
+    'Deep cranberry and pine accents, a twinkling string of lights along the top of the page, a frosted glow at the bottom, and a holiday-themed homepage headline.',
   halloween:
     'Pumpkin orange/purple accents, falling bats and spiders with cobwebs and jack-o-lanterns around the site, and a spooky homepage headline.',
 }

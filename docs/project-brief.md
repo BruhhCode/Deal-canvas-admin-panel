@@ -72,7 +72,7 @@ dashboard**; prefer changing here over reviving anything in the site repo.
   hardcoded directly in those two route files.
 - **Themes** — a one-click switch for which festive theme is live on the
   site (colors, a decorative effect, and homepage copy, e.g. Christmas's
-  cranberry/pine palette, soft snowfall + string of lights). Themes are code-built in the site repo, not
+  cranberry/pine palette + string of lights). Themes are code-built in the site repo, not
   admin-authored — this section only picks which one is active.
 - **FAQ** — grouped Q&A content, rendered at the site's `/faq`.
 - **Contact Queries** — read/triage (NEW/READ/RESOLVED)/delete messages
