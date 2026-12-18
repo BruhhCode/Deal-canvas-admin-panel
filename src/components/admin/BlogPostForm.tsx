@@ -286,7 +286,7 @@ export function BlogPostForm({
         </div>
       ) : null}
 
-      <FormField label="Body (separate paragraphs with a blank line)">
+      <FormField label="Body (separate paragraphs with a blank line; start a line with # for a heading, ### for a sub-heading, - for bullets; **bold**, *italic*)">
         <textarea
           className={`${inputClass} min-h-56 resize-y`}
           value={body}
