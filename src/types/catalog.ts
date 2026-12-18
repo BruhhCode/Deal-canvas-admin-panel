@@ -220,6 +220,9 @@ export type BlogPost = {
   read_time: string
   author: string
   image_url: string
+  // Optional mid-article image. Needs the column from scripts/add-blog-image-url-2.sql;
+  // null/undefined until a post sets it (the site shows a placeholder meanwhile).
+  image_url_2?: string | null
   body: string
   status: PageStatus
   published_at: string

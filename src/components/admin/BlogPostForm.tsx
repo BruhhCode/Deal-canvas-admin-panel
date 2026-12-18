@@ -29,6 +29,7 @@ export function BlogPostForm({
   const [readTime, setReadTime] = useState(post?.read_time ?? '5 min')
   const [author, setAuthor] = useState(post?.author ?? 'DealsCanvas Editorial')
   const [imageUrl, setImageUrl] = useState(post?.image_url ?? '')
+  const [imageUrl2, setImageUrl2] = useState(post?.image_url_2 ?? '')
   const [body, setBody] = useState(post?.body ?? '')
   const [status, setStatus] = useState<PageStatus>(post?.status ?? 'DRAFT')
   const [publishedAt, setPublishedAt] = useState(
@@ -36,8 +37,10 @@ export function BlogPostForm({
   )
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploading2, setUploading2] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const fileInputRef2 = useRef<HTMLInputElement>(null)
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -52,6 +55,22 @@ export function BlogPostForm({
       setError(errorMessage(err, 'Failed to upload image.'))
     } finally {
       setUploading(false)
+    }
+  }
+
+  async function handleFile2(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setError(null)
+    setUploading2(true)
+    try {
+      setImageUrl2(await uploadImage(file, `${slug || slugify(title) || 'draft'}-2`))
+      toast.show('Image uploaded')
+    } catch (err) {
+      setError(errorMessage(err, 'Failed to upload image.'))
+    } finally {
+      setUploading2(false)
     }
   }
 
@@ -72,6 +91,9 @@ export function BlogPostForm({
       read_time: readTime,
       author,
       image_url: imageUrl.trim(),
+      // Only sent when set (or when clearing an existing one), so saving keeps
+      // working on a database that hasn't added the image_url_2 column yet.
+      ...(imageUrl2.trim() || post?.image_url_2 ? { image_url_2: imageUrl2.trim() || null } : {}),
       body,
       status,
       published_at: new Date(publishedAt).toISOString(),
@@ -225,6 +247,45 @@ export function BlogPostForm({
         </div>
       ) : null}
 
+      <FormField label="Second image, shown mid-article (optional — paste a link or upload a file)">
+        <div className="flex gap-2">
+          <input
+            className={inputClass}
+            value={imageUrl2}
+            onChange={(e) => setImageUrl2(e.target.value)}
+            placeholder="https://..."
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef2.current?.click()}
+            disabled={uploading2}
+            className="shrink-0 rounded-sm border px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] hover:border-clay disabled:opacity-60"
+          >
+            {uploading2 ? 'Uploading...' : 'Upload'}
+          </button>
+          <input
+            ref={fileInputRef2}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+            onChange={handleFile2}
+            className="hidden"
+          />
+        </div>
+      </FormField>
+
+      {imageUrl2.trim() ? (
+        <div className="overflow-hidden rounded-sm border bg-cream">
+          <img
+            src={imageUrl2}
+            alt=""
+            className="h-32 w-full object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none'
+            }}
+          />
+        </div>
+      ) : null}
+
       <FormField label="Body (separate paragraphs with a blank line)">
         <textarea
           className={`${inputClass} min-h-56 resize-y`}
@@ -244,7 +305,7 @@ export function BlogPostForm({
         </button>
         <button
           type="submit"
-          disabled={saving || uploading}
+          disabled={saving || uploading || uploading2}
           className="rounded-sm bg-primary px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground disabled:opacity-60"
         >
           {saving ? 'Saving...' : post ? 'Save changes' : 'Add post'}
